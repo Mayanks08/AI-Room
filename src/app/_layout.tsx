@@ -9,6 +9,8 @@ import { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Uniwind } from "uniwind";
 import "../global.css";
+import { initAuth, useAuthStore } from "@/features/auth/auth";
+import { ActivityIndicator, View } from "react-native";
 
 const BACKGROUND = "#101010";
 
@@ -20,29 +22,31 @@ export const unstable_settings = {
 };
 
 export default function RootLayout() {
-  // const initialized = useAuthStore((state) => state.initialized);
+  const initialized = useAuthStore((state) => state.initialized);
 
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(BACKGROUND);
   }, []);
 
+
+
   useEffect(() => {
-    SplashScreen.hideAsync();
+    return initAuth();
   }, []);
 
-  // useEffect(() => {
-  //   return initAuth();
-  // }, []);
+  useEffect(() => {
+    if (initialized) {
+      SplashScreen.hideAsync();
+    }
+  }, [initialized]);
 
-  // useEffect(() => {
-  //   if (initialized) {
-  //     SplashScreen.hideAsync();
-  //   }
-  // }, [initialized]);
-
-  // if (!initialized) {
-  //   return null;
-  // }
+  if (!initialized) return (
+    <View className="flex-1 items-center justify-center bg-[#101010]">
+      <ActivityIndicator size="large" color="#fff" />
+    </View>
+  )
+   ;
+  
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: BACKGROUND }}>

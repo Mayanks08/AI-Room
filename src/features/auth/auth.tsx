@@ -83,7 +83,7 @@ function getErrorMessage(error: unknown): string {
 
 
     type AuthScreenProps = {
-        mode: "login" | "signUp";
+        mode: "login" | "signup";
     }
 
     export function AuthScreen({ mode }: AuthScreenProps) {
