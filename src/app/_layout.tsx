@@ -11,6 +11,7 @@ import { Uniwind } from "uniwind";
 import "../global.css";
 import { initAuth, useAuthStore } from "@/features/auth/auth";
 import { ActivityIndicator, View } from "react-native";
+import { QueryProvider } from "@/providers/query-providers";
 
 const BACKGROUND = "#101010";
 
@@ -51,7 +52,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: BACKGROUND }}>
     <ThemeProvider value={navigationTheme}>
-     
+      <QueryProvider>
       <Stack
         screenOptions={{
           headerShown: false,
@@ -61,7 +62,7 @@ export default function RootLayout() {
         <Stack.Screen name="(app)" />
         <Stack.Screen name="(auth)" />
       </Stack>
-      
+      </QueryProvider>
     </ThemeProvider>
     </GestureHandlerRootView>
   );
