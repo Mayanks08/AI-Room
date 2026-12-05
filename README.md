@@ -1,56 +1,81 @@
-# Welcome to your Expo app 👋
+# AI Study Buddy
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+AI Study Buddy is a cross-platform study app built with Expo and React Native. The project is developing a foundation for organizing study materials and studying them with AI.
+
+## Current status
+
+- Email and password sign-up and sign-in using Supabase Auth
+- Persistent authentication sessions on mobile
+- Library and settings tabs
+- Supabase schema for study sets, notes/PDFs/web sources, summaries, flashcards, and conversations
+- Vector storage and a similarity-search function for source chunks
+
+The Library screen is currently a placeholder. The database schema provides a foundation for study features that are not yet available in the app UI.
+
+## Requirements
+
+- Node.js and npm
+- A Supabase project
 
 ## Get started
 
-1. Install dependencies
+1. Install dependencies:
 
-   ```bash
+   ```sh
    npm install
    ```
 
-2. Start the app
+2. Create a `.env` file in the project root and add your Supabase project URL and client key:
 
-   ```bash
+   ```dotenv
+   EXPO_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+   EXPO_PUBLIC_SUPABASE_KEY=your-publishable-or-anon-key
+   ```
+
+   Use a Supabase publishable key (or legacy anon key) in the app. Never put a service-role or secret key in a client app.
+
+3. Start the development server:
+
+   ```sh
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+   Open the app with Expo Go where supported, or use a development build. You can also start a platform-specific server with `npm run android`, `npm run ios`, or `npm run web`.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Supabase database
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+The SQL migrations are in `Supabase/migrations`. For a new project, run them in the Supabase SQL Editor in this order:
 
-## Get a fresh project
+1. `extensions_and_enums.sql`
+2. `profile.sql`
+3. `study_sets_and_sources.sql`
+4. `rag_and_ai_tables.sql`
+5. `match_source_chunks.sql`
+6. `Rls_policies.sql`
+7. `storage_bucket.sql`
+8. `harden_functions_and_fk_indexes.sql`
+9. `revoke_handle_new.sql`
 
-When you're ready, run:
+These migrations create the app's tables, row-level security policies, private study-materials storage bucket, and vector search function.
 
-```bash
-npm run reset-project
+## Useful commands
+
+```sh
+npm run lint
+npx tsc --noEmit
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Project layout
 
-### Other setup steps
+```text
+src/
+  app/                 Expo Router routes and layouts
+  features/
+    auth/              Authentication screens and session state
+    study-sets/         Study-set queries and actions
+  utils/                Supabase client
+Supabase/
+  migrations/           Database schema and policies
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+The app uses Expo Router for navigation, Zustand for authentication state, TanStack Query for data fetching, and Supabase for authentication and data storage.
