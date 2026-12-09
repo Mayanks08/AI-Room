@@ -1,5 +1,5 @@
 import { supabase } from "@/utils/supabase";
-import { processSource } from "./api-client";
+import { processSource } from "@/lib/api-client"
 
 const BUCKET = "study-materials";
 

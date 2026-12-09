@@ -1,4 +1,7 @@
 import { supabase } from "@/utils/supabase";
+import * as DocumentPicker from "expo-document-picker";
+import { processSource } from "@/lib/api-client"
+import { uploadPdfSource } from "@/lib/source";
 
 export async function createStudySet(title: string, description?: string) {
     const {
