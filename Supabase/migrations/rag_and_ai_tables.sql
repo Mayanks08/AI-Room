@@ -1,3 +1,4 @@
+-- chuck creating funcation
 create table public.source_chunks (
   id uuid primary key default gen_random_uuid(),
   source_id uuid not null references public.sources (id) on delete cascade,

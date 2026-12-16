@@ -1,6 +1,4 @@
--- Vector similarity search over a study set's source chunks (RAG retrieval).
--- search_path is pinned to '' (advisor 0011); every object and the pgvector
--- cosine-distance operator are schema-qualified explicitly.
+
 create or replace function public.match_source_chunks(
   query_embedding extensions.vector(1536),
   match_study_set_id uuid,
