@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 
-import { getUserIdFromToken } from "../lib/supabase";
+import { getUserIdFromToken } from "../lib/supabase.ts";
 
 function extractBearerToken(
   header: string | string[] | undefined,
