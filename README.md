@@ -1,50 +1,78 @@
 # AI Study Buddy
 
-AI Study Buddy is a cross-platform study app built with Expo and React Native. The project is developing a foundation for organizing study materials and studying them with AI.
+AI Study Buddy is a cross-platform AI study workspace built with Expo and React Native. It provides Supabase authentication, persistent mobile sessions, and a study-set library backed by a PostgreSQL/Supabase database.
 
-## Current status
+## Features
 
-- Email and password sign-up and sign-in using Supabase Auth
-- Persistent authentication sessions on mobile
-- Library and settings tabs
-- Supabase schema for study sets, notes/PDFs/web sources, summaries, flashcards, and conversations
-- Vector storage and a similarity-search function for source chunks
+- Email/password sign-up and sign-in with Supabase Auth
+- Persistent sessions on iOS, Android, and web
+- Create and browse study sets
+- Add source material as:
+  - PDF uploads
+  - Plain-text notes
+  - Web URLs
+- Track source processing status and errors
+- Row-level security for study sets and source material
+- Supabase Storage bucket for private PDF files
+- Database support for summaries, flashcards, conversations, and vector-based RAG
 
-The Library screen is currently a placeholder. The database schema provides a foundation for study features that are not yet available in the app UI.
+The app currently includes the library and source-management flow. AI generation endpoints and their corresponding study screens are still being completed.
 
-## Requirements
+## Tech stack
 
-- Node.js and npm
+- Expo SDK 55 and React Native 0.83
+- Expo Router
+- React 19
+- Zustand
+- TanStack Query
+- Supabase Auth, PostgreSQL, Storage, and pgvector
+- TypeScript
+- Express API server
+- Google Gemini and Firecrawl integrations on the server
+
+## Prerequisites
+
+- Node.js 20 or newer
+- npm
 - A Supabase project
+- Google Gemini API credentials
+- A Firecrawl API key if web ingestion is enabled
 
-## Get started
+## Mobile app setup
 
-1. Install dependencies:
+1. Install the app dependencies:
 
    ```sh
    npm install
    ```
 
-2. Create a `.env` file in the project root and add your Supabase project URL and client key:
+2. Create `.env` in the project root:
 
    ```dotenv
    EXPO_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
    EXPO_PUBLIC_SUPABASE_KEY=your-publishable-or-anon-key
+   EXPO_PUBLIC_API_URL=http://localhost:3000
    ```
 
-   Use a Supabase publishable key (or legacy anon key) in the app. Never put a service-role or secret key in a client app.
+   Use a Supabase publishable key or legacy anon key in the app. Never expose a service-role or secret key through `EXPO_PUBLIC_*` variables.
 
-3. Start the development server:
+3. Start the Expo development server:
 
    ```sh
-   npx expo start
+   npm start
    ```
 
-   Open the app with Expo Go where supported, or use a development build. You can also start a platform-specific server with `npm run android`, `npm run ios`, or `npm run web`.
+   You can also start a platform directly:
 
-## Supabase database
+   ```sh
+   npm run android
+   npm run ios
+   npm run web
+   ```
 
-The SQL migrations are in `Supabase/migrations`. For a new project, run them in the Supabase SQL Editor in this order:
+## Supabase setup
+
+Run the SQL migrations in `Supabase/migrations` in the Supabase SQL Editor in this order:
 
 1. `extensions_and_enums.sql`
 2. `profile.sql`
@@ -56,13 +84,52 @@ The SQL migrations are in `Supabase/migrations`. For a new project, run them in 
 8. `harden_functions_and_fk_indexes.sql`
 9. `revoke_handle_new.sql`
 
-These migrations create the app's tables, row-level security policies, private study-materials storage bucket, and vector search function.
+The migrations add the application tables, row-level security policies, private `study-materials` storage bucket, and `match_source_chunks` vector-search function.
 
-## Useful commands
+## API server setup
+
+The optional Express server lives in `server/`.
+
+1. Install server dependencies:
+
+   ```sh
+   cd server
+   npm install
+   ```
+
+2. Create `server/.env`:
+
+   ```dotenv
+   PORT=3000
+   SUPABASE_URL=https://your-project.supabase.co
+   SUPABASE_ANON_KEY=your-publishable-or-anon-key
+   SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+   GOOGLE_API_KEY=your-google-api-key
+   GOOGLE_CHAT_MODEL=gemini-2.5-flash
+   GOOGLE_EMBEDDING_MODEL=gemini-embedding-001
+   FIRECRAWL_API_KEY=your-firecrawl-api-key
+   REVENUECAT_SECRET_API_KEY=
+   ```
+
+   `SUPABASE_SERVICE_ROLE_KEY` and other secret keys must remain server-only.
+
+3. Start the API:
+
+   ```sh
+   npm run dev
+   ```
+
+   The server currently listens on port 3000, and its health endpoint is available at `GET http://localhost:3000/health`.
+
+## Validation
 
 ```sh
 npm run lint
 npx tsc --noEmit
+
+cd server
+npm run typecheck
+npm run build
 ```
 
 ## Project layout
@@ -70,12 +137,17 @@ npx tsc --noEmit
 ```text
 src/
   app/                 Expo Router routes and layouts
+  components/          Shared UI components
   features/
-    auth/              Authentication screens and session state
-    study-sets/         Study-set queries and actions
-  utils/                Supabase client
+    auth/              Authentication store and screens
+    study-sets/        Study-set queries and source actions
+  lib/                 API, source, navigation, and theme helpers
+  utils/               Supabase client
+server/
+  src/
+    lib/               Supabase and AI clients
+    service/           PDF, web, ingestion, and RAG services
+    middlware/         Request authentication middleware
 Supabase/
-  migrations/           Database schema and policies
+  migrations/          Database schema, RLS, storage, and indexes
 ```
-
-The app uses Expo Router for navigation, Zustand for authentication state, TanStack Query for data fetching, and Supabase for authentication and data storage.
