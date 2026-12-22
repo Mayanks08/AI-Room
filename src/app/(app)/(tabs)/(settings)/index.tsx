@@ -7,11 +7,14 @@ import {
   View,
 } from "react-native";
 
+import { SubscriptionCard } from "@/components/subscription-card";
 import { signOut, useAuthStore } from "@/features/auth/auth";
+import { useSubscription } from "@/features/billing/use-subscription";
 
 
 export default function SettingsScreen() {
   const email = useAuthStore((state) => state.session?.user.email);
+  const { isPro, isLoading: billingLoading, upgrade, restore } = useSubscription();
   const [loading, setLoading] = useState(false);
   const [restoreMessage, setRestoreMessage] = useState<string | null>(null);
   
@@ -25,6 +28,15 @@ export default function SettingsScreen() {
     }
   }
 
+  async function handleUpgrade() {
+    setRestoreMessage(null);
+    await upgrade();
+  }
+
+  async function handleRestore() {
+    const result = await restore();
+    setRestoreMessage(result.message);
+  }
 
 
   return (
@@ -40,7 +52,13 @@ export default function SettingsScreen() {
         </Text>
       </View>
 
-
+      <SubscriptionCard
+        isPro={isPro}
+        isLoading={billingLoading}
+        restoreMessage={restoreMessage}
+        onUpgrade={() => void handleUpgrade()}
+        onRestore={() => void handleRestore()}
+      />
 
       <Pressable
         disabled={loading}
